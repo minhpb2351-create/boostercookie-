@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cookie Booster Prices</title>
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      background: #f7f7f7;
+      color: #222;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    .price-box {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0,0,0,.1);
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .label { font-weight: bold; color: #555; }
+    .value { font-size: 1.4em; margin-left: 6px; }
+    #timestamp { color: #888; font-size: 0.9em; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Cookie Booster Prices</h1>
+  <div class="price-box">
+    <div><span class="label">Min Buy Order:</span><span class="value" id="minBuy">Loading...</span></div>
+    <div><span class="label">Max Sell Offer:</span><span class="value" id="maxSell">Loading...</span></div>
+    <div id="timestamp"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://api.hypixel.net/api/bazaar/COOKIE_BOOSTER/history/hour";
+    const refreshMs = 60000; // 1 minute
+
+    async function fetchPrices() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("Network error " + res.status);
+        const data = await res.json();
+        const latest = data[data.length - 1];
+
+        document.getElementById("minBuy").textContent = latest.minBuy.toLocaleString();
+        document.getElementById("maxSell").textContent = latest.maxSell.toLocaleString();
+        document.getElementById("timestamp").textContent = 
+          "Updated: " + new Date(latest.timestamp).toLocaleString();
+      } catch (err) {
+        document.getElementById("minBuy").textContent = "Error";
+        document.getElementById("maxSell").textContent = "Error";
+        console.error(err);
+      }
+    }
+
+    fetchPrices();
+    setInterval(fetchPrices, refreshMs);
+  </script>
+</body>
+</html>
